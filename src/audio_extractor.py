@@ -11,7 +11,8 @@ def convert_audio(
     input_path: Path,
     output_path: Path,
     format: str = "wav",
-    sample_rate: int = 16000
+    sample_rate: int = 16000,
+    max_seconds: Optional[int] = None
 ) -> Optional[Path]:
     """
     Convert audio file to different format/sample rate.
@@ -21,6 +22,7 @@ def convert_audio(
         output_path: Path for output file
         format: Output format (whisper prefers wav)
         sample_rate: Output sample rate (Whisper uses 16kHz)
+        max_seconds: Keep only the first N seconds (None = whole file)
 
     Returns:
         Path to converted file, or None if failed
@@ -29,6 +31,12 @@ def convert_audio(
         "ffmpeg", "-i", str(input_path),
         "-ar", str(sample_rate),
         "-ac", "1",  # Mono
+    ]
+
+    if max_seconds is not None:
+        cmd += ["-t", str(max_seconds)]
+
+    cmd += [
         "-y",
         str(output_path),
     ]

@@ -22,9 +22,12 @@ brew install yt-dlp ffmpeg
 # Configure environment variables
 cp .env.example .env
 # Edit .env and add:
-#   ANTHROPIC_BASE_URL - LLM endpoint
-#   ANTHROPIC_MODEL - Model name
+#   ANTHROPIC_BASE_URL - vLLM/OpenAI-compatible endpoint (model name is
+#                         discovered from {base_url}/models, not configured)
 #   ANTHROPIC_AUTH_TOKEN - Auth token
+#   ANTHROPIC_FALLBACK_BASE_URL - Used when the above is not responding
+#                                  (unset or empty disables the fallback)
+#   ANTHROPIC_FALLBACK_AUTH_TOKEN - Auth token for the fallback
 #
 # YOUTUBE_API_KEY is optional - not required for functionality
 ```

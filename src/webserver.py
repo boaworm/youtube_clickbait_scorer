@@ -101,6 +101,10 @@ async def analyze_stream(url: str) -> AsyncGenerator[str, None]:
         # Accumulated cache entry built up as results arrive
         cache_entry: dict = {}
 
+        # Model served by each LLM endpoint, looked up once for this request
+        # and shared by the metadata and transcript analyses below.
+        llm_models: dict[str, str] = {}
+
         # Start both metadata fetching and transcription in parallel
         _t_tx = time.monotonic()
         transcript_task = asyncio.create_task(
@@ -123,7 +127,8 @@ async def analyze_stream(url: str) -> AsyncGenerator[str, None]:
                 analyze_for_clickbait,
                 title=metadata['title'],
                 description=metadata['description'],
-                transcript=None
+                transcript=None,
+                models=llm_models,
             )
             print(f"{_ts()} INFO: [{url}] Invoking LLM for analysis on metadata [DONE in {round(time.monotonic() - _t_meta_llm)} sec]")
 
@@ -162,7 +167,8 @@ async def analyze_stream(url: str) -> AsyncGenerator[str, None]:
                         analyze_for_clickbait,
                         title=metadata['title'],
                         description=metadata['description'],
-                        transcript=transcript
+                        transcript=transcript,
+                        models=llm_models,
                     )
                     print(f"{_ts()} INFO: [{url}] Invoking LLM for analysis on transcription [DONE in {round(time.monotonic() - _t_tx_llm)} sec]")
 

@@ -70,11 +70,15 @@ def main():
 
     print("-" * 35)
 
+    # LLM model per endpoint, looked up once for this run
+    llm_models: dict[str, str] = {}
+
     # Initial analysis (metadata only)
     initial_analysis = analyze_for_clickbait(
         title=video_data['title'],
         description=video_data['description'],
-        transcript=None
+        transcript=None,
+        models=llm_models,
     )
     print(f"Initial score: {initial_analysis.clickbait_score}% clickbait")
 
@@ -91,7 +95,8 @@ def main():
             analysis = analyze_for_clickbait(
                 title=video_data['title'],
                 description=video_data['description'],
-                transcript=video_data['transcript']
+                transcript=video_data['transcript'],
+                models=llm_models,
             )
             print(f"Done in {total_time:.1f} seconds")
             print(f"Transcription score: {analysis.clickbait_score}% clickbait")
@@ -115,7 +120,8 @@ def main():
         analysis = analyze_for_clickbait(
             title=video_data['title'],
             description=video_data['description'],
-            transcript=video_data['transcript']
+            transcript=video_data['transcript'],
+            models=llm_models,
         )
         print("\n" + "-" * 35)
         print(f"Analysis: {'CLICKBAIT' if analysis.is_clickbait else 'NOT CLICKBAIT'} ({analysis.clickbait_score}%)")

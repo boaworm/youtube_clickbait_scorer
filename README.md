@@ -136,9 +136,9 @@ Optional configuration via `.env` file:
 YOUTUBE_API_KEY=your_api_key_here
 
 # LLM configuration (for clickbait analysis)
-# If using a local llama.cpp server:
+# Point this at any vLLM / OpenAI-compatible endpoint. The model name is not
+# configured - it is discovered from {ANTHROPIC_BASE_URL}/models at runtime.
 ANTHROPIC_BASE_URL=http://localhost:8080
-ANTHROPIC_MODEL=model-name
 ANTHROPIC_AUTH_TOKEN=token
 
 # Or if using Anthropic Cloud API directly:
@@ -151,12 +151,20 @@ HF_TOKEN=
 
 ### LLM Tuning
 
-The clickbait analysis uses an LLM to evaluate title vs content alignment. Default
-parameters are tuned for Qwen 3.5 via llama.cpp. If you're using a different model
-or getting inconsistent results, you may need to adjust:
+The clickbait analysis uses whatever model the configured endpoint serves: on the
+first analysis the code calls `GET {ANTHROPIC_BASE_URL}/models` and uses the first
+model listed. This lookup is done once per request (the metadata and transcript
+analyses of one request share it), so a model swapped on the server is picked up on
+the next request - no config change is needed here.
+
+If that endpoint is not responding (connection failure, timeout or 5xx), the analysis
+falls back to `ANTHROPIC_FALLBACK_BASE_URL` (disabled when unset),
+discovering its model the same way. A failed endpoint is retried after 60 seconds.
+
+Default parameters are tuned for a Qwen-class model. If you're using a different
+model or getting inconsistent results, you may need to adjust:
 
 - **Temperature**: Lower (0.1-0.3) for more consistent scores
-- **Model choice**: Larger models typically produce better reasoning
 - **Prompt**: The system prompt in `src/clickbait_analyzer.py` can be customized
 
 ## Web UI

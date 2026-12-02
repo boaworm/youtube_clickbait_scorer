@@ -20,6 +20,12 @@ def _ts():
     return datetime.now().strftime("[%H:%M:%S]")
 
 
+# Only the first N seconds of audio are transcribed. The full audio is downloaded
+# and trimmed during WAV conversion — see download_audio() on why the download
+# itself must not be range-limited.
+TRANSCRIPT_MAX_SECONDS = 600
+
+
 def get_cache_dir(video_id: str) -> Path:
     """Get cache directory path for a video ID."""
     cache_base = Path(__file__).parent.parent / "tmp" / "audio_cache"
@@ -135,7 +141,7 @@ def fetch_transcript(video_id: str, verbose: bool = False) -> Optional[str]:
         if not wav_file.exists():
             if verbose:
                 print(f"{_ts()} INFO: [{video_url}] Converting to WAV for Whisper...")
-            convert_audio(audio_file, wav_file)
+            convert_audio(audio_file, wav_file, max_seconds=TRANSCRIPT_MAX_SECONDS)
 
         # Run voice-authenticity detection in parallel with Whisper transcription
         with ThreadPoolExecutor(max_workers=2) as executor:
@@ -153,8 +159,9 @@ def fetch_transcript(video_id: str, verbose: bool = False) -> Optional[str]:
         return transcript
 
     except Exception as e:
-        if verbose:
-            print(f"{_ts()} INFO: [{video_url}] Transcription failed: {type(e).__name__}")
+        # Always surface this: the caller silently falls back to a metadata-only
+        # verdict, so a swallowed failure here looks like a successful analysis.
+        print(f"{_ts()} ERROR: [{video_url}] Transcript unavailable: {type(e).__name__}: {e}")
         return None
 
 
