@@ -21,8 +21,15 @@
   background: #b30000;
 }
 
-/* Inline results container */
+/* Inline results container.
+   It is inserted as the first child of the video card. If YouTube lays the card
+   out as a flex row or grid, the row would otherwise become a narrow column
+   left of the thumbnail and squeeze it. Force it onto its own full-width line. */
 .cdp-results-inline {
+  box-sizing: border-box;
+  width: 100%;
+  flex: 0 0 100%;
+  grid-column: 1 / -1;
   display: flex;
   gap: 8px;
   flex-wrap: wrap;
@@ -73,6 +80,14 @@
 .cdp-results-inline .cdp-disabled {
   background: #f5f5f5;
   color: #999;
+}
+
+/* Let the card wrap so the row above sits on its own line and the video below
+   keeps the full card width. No effect when the card is not a flex container. */
+ytd-rich-item-renderer:has(> .cdp-results-inline),
+ytd-video-renderer:has(> .cdp-results-inline),
+ytd-grid-video-renderer:has(> .cdp-results-inline) {
+  flex-wrap: wrap;
 }
 
 /* Loading animation */
