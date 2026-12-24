@@ -32,6 +32,12 @@
   background: transparent;
 }
 
+/* YouTube's newer home/channel grid cards are flex rows, which would put the
+   panel to the left of the video. Stack it above the video instead. */
+ytd-rich-item-renderer:has(> .cdp-results-inline) {
+  flex-direction: column;
+}
+
 .cdp-results-inline .cdp-thumb-btn {
   flex-shrink: 0;
 }

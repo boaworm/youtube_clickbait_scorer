@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "YouTube Clickbait Detector",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Analyze YouTube videos for clickbait titles vs content",
   "permissions": ["activeTab", "storage"],
   "host_permissions": ["*://*/*"],
